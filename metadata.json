@@ -1,0 +1,6 @@
+{
+  "name": "台灣金融機構代碼與縣市查詢匯出系統",
+  "description": "提供全台銀行、信用合作社、農漁會及金融機構分支機構代碼資料庫，包含所屬縣市對照、智慧搜尋、批次解析與一鍵匯出 Excel (.xlsx) 功能。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
