@@ -30,6 +30,30 @@ export default function App() {
     return INITIAL_BANK_DATA;
   });
 
+  // Automatically fetch full 4,987 dataset if local cache is partial or not yet initialized
+  useEffect(() => {
+    if (data.length < 4000) {
+      fetch('/taiwan_banks_4987.json')
+        .then((res) => {
+          if (!res.ok) throw new Error('Failed to fetch full bank database');
+          return res.json();
+        })
+        .then((fullData: BankBranchItem[]) => {
+          if (Array.isArray(fullData) && fullData.length >= 4000) {
+            setData(fullData);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(fullData));
+            } catch (err) {
+              console.warn('LocalStorage quota limit reached:', err);
+            }
+          }
+        })
+        .catch((err) => {
+          console.error('Error loading full bank dataset:', err);
+        });
+    }
+  }, [data.length]);
+
   // Filters State
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCity, setSelectedCity] = useState('全台縣市');
@@ -167,9 +191,16 @@ export default function App() {
   };
 
   const handleResetToDefaults = () => {
-    if (confirm('確定要重置回預設的 6,520+ 筆完整全台金融機構資料庫嗎？')) {
-      setData(INITIAL_BANK_DATA);
+    if (confirm('確定要重置回預設的 4,987 筆完整全台金融機構資料庫嗎？')) {
       localStorage.removeItem(STORAGE_KEY);
+      fetch('/taiwan_banks_4987.json')
+        .then(res => res.json())
+        .then(fullData => {
+          setData(fullData);
+        })
+        .catch(() => {
+          setData(INITIAL_BANK_DATA);
+        });
     }
   };
 
